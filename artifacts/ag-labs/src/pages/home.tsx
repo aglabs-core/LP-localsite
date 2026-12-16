@@ -8,6 +8,7 @@ import { Hero } from "@/components/Hero";
 import { Portfolio } from "@/components/Portfolio";
 import { Quote } from "@/components/Quote";
 import { Footer } from "@/components/Footer";
+import { isBlogReferral } from "@/lib/quote";
 import { faqs } from "@/data/content";
 
 const features = [
@@ -73,10 +74,24 @@ const steps = [
 
 export default function Home() {
   useEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1));
+    let id: string;
+    try {
+      id = decodeURIComponent(window.location.hash.slice(1));
+    } catch {
+      // Uma âncora malformada em um endereço compartilhado não impede o uso da página.
+      return;
+    }
     if (!id) return;
     const frame = requestAnimationFrame(() => {
-      document.getElementById(id)?.scrollIntoView({ block: "start" });
+      const section = document.getElementById(id);
+      // No celular a apresentação vem acima do formulário. O link do blog
+      // promete o orçamento, então deixamos os campos à vista na chegada.
+      const showForm = id === "orcamento" && isBlogReferral(window.location.search)
+        && window.matchMedia("(max-width: 760px)").matches;
+      const target = showForm ? section?.querySelector("form") ?? section : section;
+      // Não animar a página inteira ao entrar por um link profundo.
+      // Os links internos continuam usando a preferência de rolagem do site.
+      target?.scrollIntoView({ block: "start", behavior: "instant" });
     });
     return () => cancelAnimationFrame(frame);
   }, []);

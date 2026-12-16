@@ -1,7 +1,12 @@
 import { type FormEvent } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { whatsappUrl } from "@/data/content";
+import { isBlogReferral, quoteMessage } from "@/lib/quote";
+
 export function Quote() {
+  const search = typeof window === "undefined" ? "" : window.location.search;
+  const fromBlog = isBlogReferral(search);
+
   function requestQuote(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -16,12 +21,10 @@ export function Quote() {
       return;
     }
     const idea = String(data.get("idea") ?? "").trim();
-    const message = [
-      "Olá, AG LABS! Quero um orçamento para meu projeto.",
-      `Negócio: ${business}`,
-      `O que preciso: ${data.get("project")}`,
-      ...(idea ? [`Sobre o projeto: ${idea}`] : []),
-    ].join("\n\n");
+    const message = quoteMessage(
+      { business, project: String(data.get("project") ?? ""), idea },
+      search,
+    );
     window.location.assign(
       `${whatsappUrl}?text=${encodeURIComponent(message)}`,
     );
@@ -50,13 +53,17 @@ export function Quote() {
           </div>
         </div>
         <form className="quote-form" onSubmit={requestQuote}>
-          <h3>Peça um orçamento rápido</h3>
-          <p>Um breve resumo já ajuda a começar.</p>
+          <h3>{fromBlog ? "Orçamento para seu site" : "Peça um orçamento rápido"}</h3>
+          <p>
+            {fromBlog
+              ? "Conte o que seu cliente precisa encontrar no site."
+              : "Um breve resumo já ajuda a começar."}
+          </p>
           <label htmlFor="business">Qual é o seu negócio?</label>
           <input
             id="business"
             name="business"
-            placeholder="Nome da empresa ou da sua marca"
+            placeholder="Empresa ou marca"
             autoComplete="organization"
             required
             maxLength={120}
@@ -88,7 +95,9 @@ export function Quote() {
             Continuar no WhatsApp <ArrowUpRight size={19} aria-hidden="true" />
           </button>
           <p className="form-note">
-            Você revisa e envia a mensagem no WhatsApp.
+            {fromBlog
+              ? "A mensagem indica que você veio do blog. Você pode editar tudo antes de enviar no WhatsApp."
+              : "Você revisa e envia a mensagem no WhatsApp."}
             <br />O orçamento é preparado após a conversa.
           </p>
         </form>
