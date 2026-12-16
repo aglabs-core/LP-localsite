@@ -1,6 +1,6 @@
 /** Curated public portfolio. Keep this list short; VibeKit has its own catalog. */
 export type PortfolioCategory =
-  "sites" | "landing-pages" | "plataformas" | "lojas" | "ia" | "blogs";
+  "sites" | "plataformas" | "lojas" | "ia" | "blogs";
 
 export type PortfolioProject = {
   id: string;
@@ -22,8 +22,7 @@ export const portfolioCategories: {
   title: string;
   note: string;
 }[] = [
-  { id: "sites", title: "Sites", note: "Presença digital" },
-  { id: "landing-pages", title: "Landing Pages", note: "Páginas de conversão" },
+  { id: "sites", title: "Sites e landing pages", note: "Presença digital" },
   { id: "plataformas", title: "Plataformas", note: "Produtos e sistemas" },
   { id: "lojas", title: "Lojas online", note: "E-commerce" },
   { id: "ia", title: "IA aplicada", note: "Experiências com IA" },
@@ -93,7 +92,7 @@ export const portfolioProjects: PortfolioProject[] = [
   {
     id: "ag-labs-app-lp",
     title: "AG LABS App — Sobre",
-    category: "landing-pages",
+    category: "sites",
     categoryLabel: "IA generativa",
     format: "Landing page",
     image: "/images/app-aglabs-sobre.webp",

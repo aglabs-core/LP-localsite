@@ -55,7 +55,7 @@ export default function PortfolioPage() {
   }, []);
 
   const listedProjects = portfolioProjects.filter(
-    (project) => !project.client,
+    (project) => !project.client && project.category !== "blogs",
   );
   const [query, setQuery] = useState("");
   const normalize = (value: string) =>
@@ -69,8 +69,7 @@ export default function PortfolioPage() {
     : listedProjects.filter((project) =>
         activeCategory === "todos" || project.category === activeCategory,
       );
-  const visibleProjects = results.filter((project) => project.category !== "blogs");
-  const blogs = results.filter((project) => project.category === "blogs");
+  const blogs = portfolioProjects.filter((project) => project.category === "blogs");
   function selectCategory(category: PortfolioCategory | "todos") {
     setQuery("");
     setActiveCategory(category);
@@ -84,7 +83,7 @@ export default function PortfolioPage() {
     external?: boolean;
     onClick?: () => void;
   }[] = [
-    ...portfolioCategories.slice(0, 3).map((category) => ({
+    ...portfolioCategories.filter(({ id }) => id === "sites" || id === "plataformas").map((category) => ({
       key: category.id,
       title: category.title,
       note: category.note,
@@ -93,6 +92,12 @@ export default function PortfolioPage() {
         selectCategory(category.id);
       },
     })),
+    {
+      key: "blogs",
+      title: "Blogs",
+      note: "Design editorial",
+      href: "#blogs",
+    },
     {
       key: "clientes",
       title: "Últimos clientes",
@@ -316,7 +321,7 @@ export default function PortfolioPage() {
           aria-labelledby="pf-work-title"
         >
           <div className="pf-work-inner">
-            <p className="pf-section-label">03 / SELEÇÃO</p>
+            <p className="pf-section-label">SELEÇÃO</p>
             <div className="pf-work-heading">
               <h2 id="pf-work-title">
                 Projetos que falam por si<span>.</span>
@@ -338,7 +343,7 @@ export default function PortfolioPage() {
               >
                 Todos <span>{listedProjects.length}</span>
               </button>
-              {portfolioCategories.map((category) => (
+              {portfolioCategories.filter(({ id }) => id !== "blogs").map((category) => (
                 <button
                   type="button"
                   key={category.id}
@@ -349,6 +354,7 @@ export default function PortfolioPage() {
                   {category.title}
                 </button>
               ))}
+              <a href="#blogs">Blogs <ArrowDown size={14} aria-hidden="true" /></a>
             </div>
             <div aria-live="polite">
               {query && (
@@ -357,23 +363,8 @@ export default function PortfolioPage() {
                   <button type="button" onClick={() => selectCategory("todos")}>Limpar busca</button>
                 </p>
               )}
-              {visibleProjects.length > 0 && (
-                <ProjectStack key={activeCategory + query} projects={visibleProjects} />
-              )}
-              {blogs.length > 0 && (
-                <section className="pf-blogs" aria-labelledby="pf-blogs-title">
-                  <h2 id="pf-blogs-title">Design editorial<span>.</span></h2>
-                  <p>Blogs e guias de cada marca, do destaque da capa à organização dos artigos.</p>
-                  <div className="pf-blog-grid">
-                    {blogs.map((blog) => (
-                      <a key={blog.id} href={blog.url} target="_blank" rel="noopener noreferrer">
-                        <img src={blog.image} width="1440" height="900" loading="lazy" decoding="async" alt={`Capa de ${blog.title}`} />
-                        <strong>{blog.title} <ArrowUpRight size={18} aria-hidden="true" /></strong>
-                        <small>{blog.categoryLabel}</small>
-                      </a>
-                    ))}
-                  </div>
-                </section>
+              {results.length > 0 && (
+                <ProjectStack key={activeCategory + query} projects={results} />
               )}
               {!results.length && <p className="pf-empty">Tente outro nome ou escolha uma categoria acima.</p>}
             </div>
@@ -390,6 +381,50 @@ export default function PortfolioPage() {
                 Explorar os templates{" "}
                 <ArrowUpRight size={18} aria-hidden="true" />
               </a>
+            </div>
+          </div>
+        </section>
+
+        <section
+          className="pf-folio pf-noise-dark"
+          id="blogs"
+          aria-labelledby="pf-blogs-sep-title"
+        >
+          <div className="pf-folio-inner">
+            <p className="pf-section-label">03 / DESIGN EDITORIAL</p>
+            <SelectionFrame className="pf-folio-frame">
+              <h2 id="pf-blogs-sep-title">
+                Blog <span>Folio</span>
+              </h2>
+            </SelectionFrame>
+            <p>
+              Dos guias de viagem aos artigos sobre tecnologia, cada blog
+              tem o jeito de quem escreve e de quem lê.
+            </p>
+            <a href="#galeria-blogs" className="pf-folio-scroll">
+              Explorar os blogs <ArrowDown size={17} aria-hidden="true" />
+            </a>
+          </div>
+        </section>
+
+        <section
+          className="pf-work pf-paper"
+          id="galeria-blogs"
+          aria-labelledby="pf-blogs-title"
+        >
+          <div className="pf-work-inner">
+            <div className="pf-work-heading">
+              <h2 id="pf-blogs-title">Blogs e guias<span>.</span></h2>
+              <p>Explore as capas e abra cada publicação para conhecer os artigos.</p>
+            </div>
+            <div className="pf-blog-grid">
+              {blogs.map((blog) => (
+                <a key={blog.id} href={blog.url} target="_blank" rel="noopener noreferrer">
+                  <img src={blog.image} width="1440" height="900" loading="lazy" decoding="async" alt={`Capa de ${blog.title}`} />
+                  <strong>{blog.title} <ArrowUpRight size={18} aria-hidden="true" /></strong>
+                  <small>{blog.categoryLabel}</small>
+                </a>
+              ))}
             </div>
           </div>
         </section>
