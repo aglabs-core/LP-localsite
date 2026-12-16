@@ -1,6 +1,6 @@
 # Curadoria do portfólio
 
-O site principal mostra quatro trabalhos. A página `/portfolio` mostra uma seleção curta, organizada por Sites, Landing Pages, Plataformas, Lojas online, IA aplicada e Blogs. O catálogo VibeKit mantém seus próprios modelos e demonstrações; não copie todos para esta página.
+O site principal mostra quatro trabalhos. A página `/portfolio` mostra uma seleção curta, organizada por Sites e landing pages, Plataformas, Lojas online, IA aplicada e Blogs. O catálogo VibeKit mantém seus próprios modelos e demonstrações; não copie todos para esta página.
 
 As páginas de link na bio e a vitrine móvel ficam em um capítulo próprio no final do portfólio, apresentado em formato de celular. Edite `portfolioBioProjects` em `src/data/portfolio.ts` para atualizar os quatro exemplos sem duplicá-los no filtro de trabalhos. Descreva a vitrine de produtos como tal, pois ela tem busca e catálogo. O encerramento leva ao formulário de orçamento da página principal.
 
@@ -8,7 +8,7 @@ A arte de compartilhamento da home está em `public/opengraph.jpg`; sua composi�
 
 A capa de /portfolio é independente da home. Abra scripts/portfolio-og.html no Chrome a 1200 × 630, escala 1, aguarde as fontes e exporte a área visível para public/portfolio-og.jpg. Atualize a versão da URL em src/data/portfolio-seo.ts ao trocar a imagem.
 
-Os projetos da categoria blogs aparecem na galeria de design editorial e no filtro Blogs. O Tom CRM aponta para a apresentação pública em tom.aglabs.ia.br. O Orquestra usa a captura docs/img/inicio.png do [repositório público](https://github.com/aglabsrv-sys/orquestra).
+Os projetos da categoria blogs aparecem na galeria de design editorial. O atalho Blogs leva à divisória #blogs, independentemente do filtro ativo. O Tom CRM aponta para a apresentação pública em tom.aglabs.ia.br. O Orquestra usa a captura docs/img/inicio.png do [repositório público](https://github.com/aglabsrv-sys/orquestra).
 
 ## Para adicionar ou atualizar um trabalho
 
