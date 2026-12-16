@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { portfolioProjects, type PortfolioProject } from "@/data/portfolio";
 
 const AuroraBackground = lazy(() => import("@/components/AuroraBackground"));
@@ -17,27 +17,14 @@ export function Hero() {
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 761px)");
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let timer: ReturnType<typeof setTimeout> | undefined;
-
-    const syncAurora = () => {
-      if (timer) clearTimeout(timer);
-      if (!desktop.matches || motion.matches) {
-        setShowAurora(false);
-        return;
-      }
-      if (document.readyState !== "complete") return;
-      timer = setTimeout(() => setShowAurora(true), 2500);
-    };
-    if (document.readyState === "complete") syncAurora();
-    else window.addEventListener("load", syncAurora, { once: true });
+    const syncAurora = () => setShowAurora(desktop.matches && !motion.matches);
+    syncAurora();
     desktop.addEventListener("change", syncAurora);
     motion.addEventListener("change", syncAurora);
 
     return () => {
-      window.removeEventListener("load", syncAurora);
       desktop.removeEventListener("change", syncAurora);
       motion.removeEventListener("change", syncAurora);
-      if (timer) clearTimeout(timer);
     };
   }, []);
 
@@ -62,8 +49,8 @@ export function Hero() {
             Faça um orçamento rápido{" "}
             <ArrowUpRight size={19} aria-hidden="true" />
           </a>
-          <a href="#portfolio" className="text-link">
-            Conheça nosso trabalho <ArrowDown size={17} aria-hidden="true" />
+          <a href="/portfolio" className="button portfolio-button">
+            Ver portfólio <ArrowUpRight size={19} aria-hidden="true" />
           </a>
         </div>
         <p className="hero-note">

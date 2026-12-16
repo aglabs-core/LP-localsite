@@ -57,13 +57,24 @@ export default function PortfolioPage() {
   const listedProjects = portfolioProjects.filter(
     (project) => !project.client,
   );
-  const categoryProjects =
-    activeCategory === "todos"
-      ? listedProjects
-      : listedProjects.filter(
-          (project) => project.category === activeCategory,
-        );
-  const visibleProjects = categoryProjects;
+  const [query, setQuery] = useState("");
+  const normalize = (value: string) =>
+    value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const results = query
+    ? portfolioProjects.filter((project) => {
+        const category = portfolioCategories.find((item) => item.id === project.category);
+        const text = normalize([project.title, category?.title, project.categoryLabel, project.format].join(" "));
+        return normalize(query).split(/\s+/).every((term) => text.includes(term));
+      })
+    : listedProjects.filter((project) =>
+        activeCategory === "todos" || project.category === activeCategory,
+      );
+  const visibleProjects = results.filter((project) => project.category !== "blogs");
+  const blogs = results.filter((project) => project.category === "blogs");
+  function selectCategory(category: PortfolioCategory | "todos") {
+    setQuery("");
+    setActiveCategory(category);
+  }
 
   const contentsItems: {
     key: string;
@@ -79,7 +90,7 @@ export default function PortfolioPage() {
       note: category.note,
       href: "#trabalhos",
       onClick: () => {
-        setActiveCategory(category.id);
+        selectCategory(category.id);
       },
     })),
     {
@@ -162,17 +173,20 @@ export default function PortfolioPage() {
             </SelectionFrame>
             <form
               className="pf-search-bar"
-                            onSubmit={(event) => {
+              role="search"
+              onSubmit={(event) => {
                 event.preventDefault();
-                document.getElementById("trabalhos")?.scrollIntoView({
-                  behavior: "smooth",
-                });
+                const form = event.currentTarget;
+                setQuery(String(new FormData(form).get("project") ?? "").trim());
+                setActiveCategory("todos");
+                form.reset();
+                document.getElementById("trabalhos")?.focus({ preventScroll: true });
+                document.getElementById("trabalhos")?.scrollIntoView();
               }}
             >
               <Search size={17} aria-hidden="true" />
-              <span className="pf-search-placeholder">
-                Uma coleção de projetos com identidade...
-              </span>
+              <input type="search" name="project" aria-label="Buscar projeto ou categoria"
+                placeholder="Buscar projeto ou categoria" maxLength={80} />
               <span className="pf-search-caret" aria-hidden="true" />
               <button type="submit">
                 Buscar <ArrowUpRight size={16} aria-hidden="true" />
@@ -200,7 +214,7 @@ export default function PortfolioPage() {
                 Olá<span>!</span>
               </h2>
               <p className="pf-person">
-                Eu sou Antonio Garcia. <span>fundador da AG LABS</span>
+                Eu sou Antonio Garcia, <span>fundador da AG LABS.</span>
               </p>
               <p className="pf-intro-strong">
                 Ideias claras, design com identidade e tecnologia feita para
@@ -298,7 +312,7 @@ export default function PortfolioPage() {
 
         <section
           className="pf-work pf-paper"
-          id="trabalhos"
+          id="trabalhos" tabIndex={-1}
           aria-labelledby="pf-work-title"
         >
           <div className="pf-work-inner">
@@ -308,8 +322,7 @@ export default function PortfolioPage() {
                 Projetos que falam por si<span>.</span>
               </h2>
               <p>
-                Uma curadoria do que criamos. Novos projetos entram aqui
-                conforme ficam prontos para mostrar.
+                Do atendimento pelo WhatsApp no Tom CRM à organização de notas no Orquestra, explore cada projeto pelo que ele resolve.
               </p>
             </div>
             <div
@@ -319,9 +332,9 @@ export default function PortfolioPage() {
             >
               <button
                 type="button"
-                className={activeCategory === "todos" ? "active" : ""}
-                aria-pressed={activeCategory === "todos"}
-                onClick={() => setActiveCategory("todos")}
+                className={!query && activeCategory === "todos" ? "active" : ""}
+                aria-pressed={!query && activeCategory === "todos"}
+                onClick={() => selectCategory("todos")}
               >
                 Todos <span>{listedProjects.length}</span>
               </button>
@@ -331,24 +344,39 @@ export default function PortfolioPage() {
                   key={category.id}
                   className={activeCategory === category.id ? "active" : ""}
                   aria-pressed={activeCategory === category.id}
-                  onClick={() => setActiveCategory(category.id)}
+                  onClick={() => selectCategory(category.id)}
                 >
                   {category.title}
                 </button>
               ))}
             </div>
-            {visibleProjects.length ? (
-              <div aria-live="polite">
-                <ProjectStack
-                  key={activeCategory}
-                  projects={visibleProjects}
-                />
-              </div>
-            ) : (
-              <p className="pf-empty" role="status">
-                Nenhum projeto nesta categoria ainda.
-              </p>
-            )}
+            <div aria-live="polite">
+              {query && (
+                <p className="pf-result">
+                  {results.length} {results.length === 1 ? "resultado" : "resultados"} para “{query}”
+                  <button type="button" onClick={() => selectCategory("todos")}>Limpar busca</button>
+                </p>
+              )}
+              {visibleProjects.length > 0 && (
+                <ProjectStack key={activeCategory + query} projects={visibleProjects} />
+              )}
+              {blogs.length > 0 && (
+                <section className="pf-blogs" aria-labelledby="pf-blogs-title">
+                  <h2 id="pf-blogs-title">Design editorial<span>.</span></h2>
+                  <p>Blogs e guias de cada marca, do destaque da capa à organização dos artigos.</p>
+                  <div className="pf-blog-grid">
+                    {blogs.map((blog) => (
+                      <a key={blog.id} href={blog.url} target="_blank" rel="noopener noreferrer">
+                        <img src={blog.image} width="1440" height="900" loading="lazy" decoding="async" alt={`Capa de ${blog.title}`} />
+                        <strong>{blog.title} <ArrowUpRight size={18} aria-hidden="true" /></strong>
+                        <small>{blog.categoryLabel}</small>
+                      </a>
+                    ))}
+                  </div>
+                </section>
+              )}
+              {!results.length && <p className="pf-empty">Tente outro nome ou escolha uma categoria acima.</p>}
+            </div>
             <div className="pf-templates-link">
               <p>
                 Procurando mais ideias de visual? O catálogo VibeKit reúne os

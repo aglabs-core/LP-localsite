@@ -29,12 +29,29 @@ function portfolioHtml(): Plugin {
         url: portfolioSeo.url,
         inLanguage: "pt-BR",
         image: portfolioSeo.image,
+        author: { "@type": "Person", name: "Antonio Garcia" },
+        publisher: { "@type": "Organization", "@id": "https://aglabs.ia.br/#organization", name: "AG LABS" },
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: portfolioProjects.map((project, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            item: {
+              "@type": "CreativeWork",
+              name: project.title,
+              url: project.url,
+              image: new URL(project.image, portfolioSeo.url).href,
+              description: project.categoryLabel + " · " + project.format,
+            },
+          })),
+        },
         isPartOf: { "@type": "WebSite", name: "AG LABS", url: "https://lp.aglabs.ia.br/" },
       };
       const projects = portfolioProjects.map((project) =>
         `<li>${project.url ? `<a href="${project.url}">${project.title}</a>` : project.title} — ${project.format}</li>`,
       ).join("");
       html = html.replace(/<noscript>[\s\S]*?<\/noscript>/, `<noscript><main><h1>Portfólio AG LABS</h1><p>${portfolioSeo.description}</p><ul>${projects}</ul><a href="/">Conheça a AG LABS</a></main></noscript>`);
+      html = html.replace("</head>", '<link rel="preload" as="image" href="/images/hands-globe.webp"></head>');
       html = html.replace("</head>", `<script type="application/ld+json">${JSON.stringify(structuredData)}</script></head>`);
       this.emitFile({ type: "asset", fileName: "portfolio.html", source: html });
       this.emitFile({ type: "asset", fileName: "portfolio/index.html", source: html });

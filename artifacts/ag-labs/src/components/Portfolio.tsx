@@ -22,7 +22,7 @@ export function Portfolio() {
         </div>
         <ProjectStack projects={homepageProjects} />
         <a className="portfolio-more-link" href="/portfolio">
-          Ver mais projetos <ArrowUpRight size={20} aria-hidden="true" />
+          Explorar o portfólio completo <ArrowUpRight size={20} aria-hidden="true" />
         </a>
       </div>
     </section>

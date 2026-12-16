@@ -6,6 +6,10 @@ As páginas de link na bio e a vitrine móvel ficam em um capítulo próprio no 
 
 A arte de compartilhamento da home está em `public/opengraph.jpg`; sua composição editável está em `scripts/og-source.html`. Para gerar outra versão, copie o HTML temporariamente para `public/`, abra-o em 1280 × 720 e exporte a captura como JPEG. Os metadados OG e Twitter em `index.html` apontam para essa imagem.
 
+A capa de /portfolio é independente da home. Abra scripts/portfolio-og.html no Chrome a 1200 × 630, escala 1, aguarde as fontes e exporte a área visível para public/portfolio-og.jpg. Atualize a versão da URL em src/data/portfolio-seo.ts ao trocar a imagem.
+
+Os projetos da categoria blogs aparecem na galeria de design editorial e no filtro Blogs. O Tom CRM aponta para a apresentação pública em tom.aglabs.ia.br. O Orquestra usa a captura docs/img/inicio.png do [repositório público](https://github.com/aglabsrv-sys/orquestra).
+
 ## Para adicionar ou atualizar um trabalho
 
 1. Confirme que há uma prévia ou demo que possa ser mostrada publicamente e que o link abre sem login. Se o endereço público não estiver disponível, deixe `url` sem valor; o card continua visível sem um link quebrado.
