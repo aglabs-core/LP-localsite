@@ -89,7 +89,9 @@ export default function Home() {
       const showForm = id === "orcamento" && isBlogReferral(window.location.search)
         && window.matchMedia("(max-width: 760px)").matches;
       const target = showForm ? section?.querySelector("form") ?? section : section;
-      target?.scrollIntoView({ block: "start" });
+      // Não animar a página inteira ao entrar por um link profundo.
+      // Os links internos continuam usando a preferência de rolagem do site.
+      target?.scrollIntoView({ block: "start", behavior: "instant" });
     });
     return () => cancelAnimationFrame(frame);
   }, []);
