@@ -216,16 +216,6 @@
   border-color: #799cff;
   box-shadow: 0 0 0 3px rgba(72, 112, 230, 0.17);
 }
-.pf-search-placeholder {
-  flex: 1;
-  min-width: 0;
-  color: #c6c6c6;
-  font-size: 14px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  user-select: none;
-}
 .pf-search-bar input {
   flex: 1;
   min-width: 0;
@@ -979,7 +969,7 @@
     padding: 5px 5px 5px 10px;
   }
   .pf-search-bar input {
-    font-size: 11px;
+    font-size: 16px;
   }
   .pf-search-bar button {
     min-width: 74px;
@@ -1280,3 +1270,47 @@
   }
 }
 
+
+.pf-result {
+  overflow-wrap: anywhere;
+  margin-bottom: 24px;
+}
+.pf-result button {
+  color: var(--pf-blue);
+  text-decoration: underline;
+  margin-left: 16px;
+}
+.pf-blogs {
+  padding-top: clamp(32px, 6vw, 88px);
+}
+.pf-blogs h2 span, .pf-blog-grid a:hover {
+  color: var(--pf-blue);
+}
+.pf-blogs > p {
+  margin: 12px 0 32px;
+  max-width: 540px;
+  line-height: 1.55;
+}
+.pf-blog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 34px 22px;
+}
+.pf-blog-grid img {
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  height: auto;
+  object-fit: cover;
+  object-position: top;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+.pf-blog-grid strong {
+  display: flex;
+  justify-content: space-between;
+  margin: 14px 0 4px;
+  font-weight: 600;
+}
+.pf-blog-grid small {
+  color: #585858;
+}

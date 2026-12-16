@@ -1,9 +1,9 @@
 export const portfolioSeo = {
   title: "Portfólio de sites, landing pages e aplicativos — AG LABS",
-  description: "Conheça os projetos da AG LABS: sites profissionais, landing pages, lojas online, plataformas e experiências com IA. Explore o portfólio e peça seu orçamento.",
+  description: "Explore sites, aplicativos e blogs da AG LABS por Antonio Garcia. Conheça o Tom CRM, o Orquestra e o Viajeki e peça um orçamento para o seu projeto.",
   url: "https://lp.aglabs.ia.br/portfolio",
-  image: "https://lp.aglabs.ia.br/portfolio-og.jpg",
-  imageAlt: "Portfólio AG LABS — Design e desenvolvimento web",
+  image: "https://lp.aglabs.ia.br/portfolio-og.jpg?v=2",
+  imageAlt: "Portfólio AG LABS por Antonio Garcia — Design e desenvolvimento web",
 };
 
 export const portfolioMeta = {

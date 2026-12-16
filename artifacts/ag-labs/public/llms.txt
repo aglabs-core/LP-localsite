@@ -18,7 +18,10 @@ O formulário prepara uma mensagem com o nome do negócio, o tipo de projeto e u
 3. Revisão, aprovação, publicação e orientação dos próximos passos.
 
 ## Portfólio
-A página apresenta sites, produtos próprios e demonstrações da AG LABS, incluindo Gabrielle Garcia, Barber Pro, AG Books e AG LABS.
+[Portfólio de Antonio Garcia, fundador da AG LABS](https://lp.aglabs.ia.br/portfolio)
+- Tom CRM reúne atendimento e vendas pelo WhatsApp. O Orquestra organiza notas Markdown em painéis locais.
+- A galeria editorial reúne os blogs da AG LABS, do Viajeki, do Members e do MeCard.
+- Projetos de clientes e exemplos de links na bio têm seções próprias.
 
 ## Contato
 - WhatsApp: https://wa.me/5564993259857

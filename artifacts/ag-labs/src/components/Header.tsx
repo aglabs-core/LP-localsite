@@ -26,7 +26,7 @@ export function Header() {
       <div className="header-inner section-shell">
         <Brand />
         <nav className="desktop-nav" aria-label="Navegação principal">
-          <a href="#portfolio">Projetos</a>
+          <a href="/portfolio">Portfólio</a>
           <a href="#processo">Como trabalhamos</a>
           <a href="#faq">Dúvidas</a>
         </nav>
@@ -54,7 +54,7 @@ export function Header() {
           if ((event.target as HTMLElement).closest("a")) setMenuOpen(false);
         }}
       >
-        <a href="#portfolio">Projetos</a>
+        <a href="/portfolio">Portfólio</a>
         <a href="#processo">Como trabalhamos</a>
         <a href="#faq">Dúvidas</a>
         <a href="#orcamento">

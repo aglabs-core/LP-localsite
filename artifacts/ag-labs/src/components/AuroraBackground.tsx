@@ -1,6 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import * as THREE from "three";
+import { useEffect, useRef } from "react";
 
 // The procedural silk shader is adapted from the component supplied for this page.
 const SIMPLEX = /* glsl */ `
@@ -71,13 +69,16 @@ const VERT = /* glsl */ `
 ${SIMPLEX}
 
 uniform float uTime;
+uniform vec2 offset;
+uniform float aspect;
+const vec3 cameraPosition = vec3(0., 2.05, 3.4);
 uniform float uAmp;
 uniform float uFreq;
 
-varying vec3  vWorld;
-varying vec3  vNormal;
-varying vec2  vUv;
-varying float vH;
+out vec3  vWorld;
+out vec3  vNormal;
+out vec2  vUv;
+out float vH;
 
 /**
  * One dominant low-frequency fold plus decaying detail. A textbook fbm gives
@@ -100,8 +101,9 @@ float surface(vec2 xy, float t){
 }
 
 void main(){
-  vUv = uv;
-  vec3 p = position;
+  int stride = SEGMENTS + 1;
+  vUv = vec2(gl_VertexID % stride, gl_VertexID / stride) / float(SEGMENTS);
+  vec3 p = vec3((vUv - 0.5) * vec2(30., 22.), 0.);
 
   float t = uTime * 0.075;
 
@@ -122,15 +124,23 @@ void main(){
   float hy = surface(p.xy + vec2(0.0, e), t) * amp;
   vec3 tx = vec3(e, 0.0, hx - h * amp);
   vec3 ty = vec3(0.0, e, hy - h * amp);
-  vNormal = normalize(normalMatrix * normalize(cross(tx, ty)));
-
-  vec4 world = modelMatrix * vec4(p, 1.0);
-  vWorld = world.xyz;
-  gl_Position = projectionMatrix * viewMatrix * world;
+  // Rotate the plane -90 degrees around X and project with a 40° vertical FOV.
+  vec3 n = normalize(cross(tx, ty));
+  // Match the original camera looking at the origin from (0, 2.05, 3.4).
+  vec3 back = normalize(cameraPosition);
+  vec3 up = vec3(0., back.z, -back.y);
+  mat3 view = transpose(mat3(vec3(1., 0., 0.), up, back));
+  vNormal = view * vec3(n.x, n.z, -n.y);
+  vWorld = vec3(p.x, p.z, -p.y) + vec3(0., offset);
+  vec3 eye = view * (vWorld - cameraPosition);
+  float f = 1. / tan(radians(20.));
+  gl_Position = vec4(eye.x * f / aspect, eye.y * f, -1.0001 * eye.z - 0.2, -eye.z);
 }
 `
 
 const FRAG = /* glsl */ `
+out vec4 pixel;
+const vec3 cameraPosition = vec3(0., 2.05, 3.4);
 uniform vec3  uA;
 uniform vec3  uB;
 uniform vec3  uC;
@@ -138,10 +148,10 @@ uniform vec3  uBg;
 uniform float uTime;
 uniform float uSheen;
 
-varying vec3  vWorld;
-varying vec3  vNormal;
-varying vec2  vUv;
-varying float vH;
+in vec3  vWorld;
+in vec3  vNormal;
+in vec2  vUv;
+in float vH;
 
 vec3 ramp(float t){
   t = clamp(t, 0.0, 1.0);
@@ -182,11 +192,12 @@ void main(){
   float depth = smoothstep(-13.0, 1.0, vWorld.z);
   col = mix(uBg, col, depth);
 
-  float edge = smoothstep(0.0, 0.16, vUv.y) * smoothstep(1.0, 0.72, vUv.y);
+  float edge = smoothstep(0.0, 0.16, vUv.y) * (1.0 - smoothstep(0.72, 1.0, vUv.y));
   float alpha = edge * depth;
 
-  gl_FragColor = vec4(col, alpha);
-  #include <colorspace_fragment>
+  vec3 srgb = mix(1.055 * pow(max(col, vec3(0.)), vec3(1./2.4)) - 0.055,
+                  12.92 * col, lessThanEqual(col, vec3(0.0031308)));
+  pixel = vec4(srgb, alpha);
 }
 `
 
@@ -196,96 +207,123 @@ function getQuality(): Quality {
   const mobile = window.innerWidth < 768;
   const restrained = navigator.hardwareConcurrency <= 4;
   if (mobile || restrained) return { segments: 92, octaves: 2, maxDpr: 1.2, sheen: 0.28 };
-  if (window.innerWidth < 1440) return { segments: 144, octaves: 3, maxDpr: 1.4, sheen: 0.32 };
-  return { segments: 192, octaves: 3, maxDpr: 1.5, sheen: 0.36 };
+  if (window.innerWidth < 1440) return { segments: 144, octaves: 3, maxDpr: 1.25, sheen: 0.32 };
+  return { segments: 192, octaves: 3, maxDpr: 1.25, sheen: 0.36 };
 }
 
-function Silk({ quality, reduced }: { quality: Quality; reduced: boolean }) {
-  const material = useRef<THREE.ShaderMaterial>(null);
-  const { size } = useThree();
-  const portrait = size.height > size.width;
-  const uniforms = useMemo(() => ({
-    uTime: { value: 3.5 },
-    uAmp: { value: 0.68 },
-    uFreq: { value: 0.16 },
-    uSheen: { value: quality.sheen },
-    uA: { value: new THREE.Color("#dce8ff") },
-    uB: { value: new THREE.Color("#8fb2ff") },
-    uC: { value: new THREE.Color("#2454e6") },
-    uBg: { value: new THREE.Color("#ffffff") },
-  }), [quality.sheen]);
 
-  useFrame((_, delta) => {
-    if (material.current && !reduced) {
-      material.current.uniforms.uTime.value += Math.min(delta, 0.05);
-    }
+function start(canvas: HTMLCanvasElement) {
+  const gl = canvas.getContext("webgl2", {
+    alpha: true, antialias: false, powerPreference: "low-power",
   });
+  if (!gl) return;
+  const { segments, octaves, maxDpr, sheen } = getQuality();
+  const program = gl.createProgram();
+  if (!program) return;
+  for (const [type, source] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) {
+    const shader = gl.createShader(type);
+    if (!shader) {
+      gl.deleteProgram(program);
+      return;
+    }
+    gl.shaderSource(shader, `#version 300 es
+precision highp float;
+#define OCTAVES ${octaves}
+#define SEGMENTS ${segments}
+${source}`);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+    gl.deleteShader(shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    console.error(gl.getProgramInfoLog(program));
+    gl.deleteProgram(program);
+    return;
+  }
+  gl.useProgram(program);
+  // Share vertices between adjacent triangles. The vertex shader derives UVs from the index.
+  const indices = new Uint16Array(segments * segments * 6);
+  for (let y = 0; y < segments; y++) {
+    for (let x = 0; x < segments; x++) {
+      const a = y * (segments + 1) + x;
+      const b = a + segments + 1;
+      indices.set([a, a + 1, b + 1, a, b + 1, b], (y * segments + x) * 6);
+    }
+  }
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+  gl.enable(gl.BLEND);
+  gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const uniform = (name: string) => gl.getUniformLocation(program, name);
+  const time = uniform("uTime");
+  gl.uniform1f(uniform("uAmp"), 0.68);
+  gl.uniform1f(uniform("uFreq"), 0.16);
+  gl.uniform1f(uniform("uSheen"), sheen);
+  const linear = (n: number) => ((n / 255 + 0.055) / 1.055) ** 2.4;
+  gl.uniform3f(uniform("uA"), linear(220), linear(232), 1);
+  gl.uniform3f(uniform("uB"), linear(143), linear(178), 1);
+  gl.uniform3f(uniform("uC"), linear(36), linear(84), linear(230));
+  gl.uniform3f(uniform("uBg"), 1, 1, 1);
 
-  return (
-    <mesh
-      rotation={[-Math.PI / 2, 0, 0]}
-      position={portrait ? [0, -2.35, -8.5] : [0, -1.85, -6]}
-    >
-      <planeGeometry args={[30, 22, quality.segments, quality.segments]} />
-      <shaderMaterial
-        ref={material}
-        vertexShader={VERT}
-        fragmentShader={FRAG}
-        uniforms={uniforms}
-        defines={{ OCTAVES: quality.octaves }}
-        transparent
-        depthWrite={false}
-        side={THREE.DoubleSide}
-      />
-    </mesh>
-  );
+  const resize = new ResizeObserver(([{ contentRect: { width, height } }]) => {
+    const ratio = Math.min(devicePixelRatio, maxDpr);
+    canvas.width = Math.max(1, Math.round(width * ratio));
+    canvas.height = Math.max(1, Math.round(height * ratio));
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform1f(uniform("aspect"), canvas.width / canvas.height);
+    if (height > width) gl.uniform2f(uniform("offset"), -2.35, -8.5);
+    else gl.uniform2f(uniform("offset"), -1.85, -6);
+  });
+  resize.observe(canvas);
+  let frame = 0;
+  let elapsed = 3.5;
+  let previous = performance.now();
+  const draw = (now: number) => {
+    elapsed += Math.min((now - previous) / 1000, 0.05);
+    previous = now;
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(time, elapsed);
+    gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+    frame = requestAnimationFrame(draw);
+  };
+  const observer = new IntersectionObserver(([entry]) => {
+    cancelAnimationFrame(frame);
+    if (entry.isIntersecting) frame = requestAnimationFrame(draw);
+  });
+  observer.observe(canvas);
+  return () => {
+    cancelAnimationFrame(frame);
+    resize.disconnect();
+    observer.disconnect();
+    gl.deleteBuffer(buffer);
+    gl.useProgram(null);
+    gl.deleteProgram(program);
+  };
 }
 
 export default function AuroraBackground() {
-  const host = useRef<HTMLDivElement>(null);
-  const [quality, setQuality] = useState(getQuality);
-  const [visible, setVisible] = useState(true);
-  const [supported] = useState(() => {
-    try {
-      const probe = document.createElement("canvas");
-      return Boolean(probe.getContext("webgl2") || probe.getContext("webgl"));
-    } catch {
-      return false;
-    }
-  });
-  const [reduced, setReduced] = useState(() =>
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
-
+  const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onMotionChange = () => setReduced(media.matches);
-    const onResize = () => setQuality(getQuality());
-    media.addEventListener("change", onMotionChange);
-    window.addEventListener("resize", onResize);
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
-      rootMargin: "120px",
-    });
-    if (host.current) observer.observe(host.current);
+    const element = canvas.current!;
+    let stop = start(element);
+    const lost = (event: Event) => {
+      event.preventDefault();
+      stop?.();
+    };
+    const restore = () => { stop = start(element); };
+    element.addEventListener("webglcontextlost", lost);
+    element.addEventListener("webglcontextrestored", restore);
     return () => {
-      media.removeEventListener("change", onMotionChange);
-      window.removeEventListener("resize", onResize);
-      observer.disconnect();
+      element.removeEventListener("webglcontextlost", lost);
+      element.removeEventListener("webglcontextrestored", restore);
+      stop?.();
     };
   }, []);
-
-  if (!supported) return null;
-
   return (
-    <div ref={host} className="hero-aurora" aria-hidden="true">
-      <Canvas
-        dpr={[1, quality.maxDpr]}
-        gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
-        camera={{ position: [0, 2.05, 3.4], fov: 40 }}
-        frameloop={visible && !reduced ? "always" : "demand"}
-      >
-        <Silk quality={quality} reduced={reduced} />
-      </Canvas>
+    <div className="hero-aurora" aria-hidden="true">
+      <canvas ref={canvas} />
     </div>
   );
 }
