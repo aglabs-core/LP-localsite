@@ -2,7 +2,9 @@
 
 O site principal mostra quatro trabalhos. A página `/portfolio` mostra uma seleção curta, organizada por Sites e landing pages, Plataformas, Lojas online, IA aplicada e Blogs. O catálogo VibeKit mantém seus próprios modelos e demonstrações; não copie todos para esta página.
 
-As páginas de link na bio e a vitrine móvel ficam em um capítulo próprio no final do portfólio, apresentado em formato de celular. Edite `portfolioBioProjects` em `src/data/portfolio.ts` para atualizar os quatro exemplos sem duplicá-los no filtro de trabalhos. Descreva a vitrine de produtos como tal, pois ela tem busca e catálogo. O encerramento leva ao formulário de orçamento da página principal.
+O carrossel em /portfolio#links-na-bio intercala quatro páginas publicadas e oito modelos demonstrativos. Mantenha as listas publishedBios e meCardModels em src/data/portfolio.ts. As imagens mc-* são capturas das prévias públicas em mecard.com.br/modelos?template=ID. Preserve a indicação de modelo, sem atribuir as marcas de exemplo a clientes.
+
+Os estudos ficam em src/data/studies.ts e são abertos pelos selos dos projetos com study ativo. Mantenha o mesmo identificador em portfolio.ts e no sitemap. O estudo do Viajeki usa uma ilustração interativa, o do Tom CRM usa as telas de demonstração públicas e o do MeCard reutiliza os modelos do carrossel. Registre entregas verificáveis e só publique métricas com evidência.
 
 A arte de compartilhamento da home está em `public/opengraph.jpg`; sua composição editável está em `scripts/og-source.html`. Para gerar outra versão, copie o HTML temporariamente para `public/`, abra-o em 1280 × 720 e exporte a captura como JPEG. Os metadados OG e Twitter em `index.html` apontam para essa imagem.
 

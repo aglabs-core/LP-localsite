@@ -5,12 +5,15 @@ import Home from "@/pages/home";
 
 const PortfolioPage = lazy(() => import("@/pages/portfolio"));
 
+const Study = lazy(() => import("@/pages/study"));
+
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/portfolio" component={PortfolioPage} />
       <Route path="/portfolio/" component={PortfolioPage} />
+      <Route path="/portfolio/:id">{({ id }) => <Study id={id} />}</Route>
       <Route component={NotFound} />
     </Switch>
   );
