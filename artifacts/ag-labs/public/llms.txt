@@ -26,7 +26,7 @@ O formulário prepara uma mensagem com o nome do negócio, o tipo de projeto e u
 ## Estudos de caso
 - [MeCard](https://lp.aglabs.ia.br/portfolio/mecard) — Cartão de visita digital, link na bio e catálogo online para pequenos negócios.
 - [Viajeki](https://lp.aglabs.ia.br/portfolio/viajeki) — Planejador de viagens com IA, edição compartilhada de roteiro, mapa e álbum.
-- [Tom CRM](https://lp.aglabs.ia.br/portfolio/tom-crm) — Atendimento em equipe no WhatsApp, automações e plano com IA anunciado para breve.
+- [Tom CRM](https://lp.aglabs.ia.br/portfolio/tom-crm) — Atendimento em equipe no WhatsApp, automações e IA para equipes. A AG LABS também implanta agentes personalizados com suporte.
 
 ## Contato
 - WhatsApp: https://wa.me/5564993259857
