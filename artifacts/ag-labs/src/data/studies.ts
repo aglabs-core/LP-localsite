@@ -38,7 +38,7 @@ export const studies = [
     demo: "Da conversa ao funil de vendas",
     caption: "Compare as duas telas da demonstração pública do Tom CRM. Os nomes e negócios são exemplos.",
     outcome: "Um assistente para a equipe e outro para o cliente",
-    result: "No plano com IA, anunciado para breve, o Tom ajuda a localizar contatos, resumir conversas e redigir mensagens para revisão. O atendente virtual consulta a base de conhecimento da empresa, responde às dúvidas e pode passar a conversa para uma pessoa.",
+    result: "No plano CRM + Tom, o assistente ajuda a localizar contatos, resumir conversas e redigir mensagens para revisão. O atendente virtual consulta a base de conhecimento da empresa, responde às dúvidas e pode passar a conversa para uma pessoa.",
     faq: [
       ["O que inclui o CRM gratuito para WhatsApp?", "O plano anunciado de R$ 0 atende até três pessoas em um número, com conversas, contatos, etiquetas, funil e fluxos automáticos, sem IA. A Meta pode cobrar pelo uso da API oficial."],
       ["Preciso de IA para enviar uma mensagem de boas-vindas?", "Não. Um chatbot pode seguir um fluxo de opções e encaminhar o cliente ao setor certo. A IA é útil para interpretar perguntas abertas e consultar informações da empresa."],
