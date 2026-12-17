@@ -8,6 +8,7 @@ import "./study.css";
 function Demonstration({ id }: { id: string }) {
   const [alternate, setAlternate] = useState(false);
   if (id === "mecard") return <BioCarousel modelsOnly />;
+  const screen = alternate ? "/images/case-funil.webp" : "/images/case-chat.webp?v=b31f58f7";
   if (id === "tom-crm") return (
     <div className="cs-tour">
       <div role="group" aria-label="Tela do Tom CRM">
@@ -15,8 +16,8 @@ function Demonstration({ id }: { id: string }) {
           <button key={name} aria-pressed={alternate === Boolean(i)} onClick={() => setAlternate(Boolean(i))}>{name}</button>
         )}
       </div>
-      <a href={alternate ? "/images/case-funil.webp" : "/images/case-chat.webp"} target="_blank" rel="noopener noreferrer">
-        <img src={alternate ? "/images/case-funil.webp" : "/images/case-chat.webp"} width="1158" height="676"
+      <a href={screen} target="_blank" rel="noopener noreferrer">
+        <img src={screen} width={alternate ? 1158 : 1440} height={alternate ? 676 : 840}
           loading="lazy" alt={alternate ? "Negócios em colunas por etapa de venda" : "Lista de contatos ao lado da conversa aberta"} />
         Ampliar tela ↗
       </a>
