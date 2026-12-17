@@ -6,10 +6,25 @@ import {
   useTransform,
   type MotionValue,
 } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Eye, ArrowRight } from "lucide-react";
 import type { PortfolioProject } from "@/data/portfolio";
 
 function ProjectCard({ project }: { project: PortfolioProject }) {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const card = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    function dismiss(e: Event) {
+      if (!card.current?.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  }, [open]);
   const content = (
     <>
       <img
@@ -30,7 +45,7 @@ function ProjectCard({ project }: { project: PortfolioProject }) {
         </div>
         {project.url ? (
           <span className="project-arrow">
-            <ArrowUpRight size={21} aria-hidden="true" />
+            {project.study ? <ChevronDown size={21} /> : <ArrowUpRight size={21} aria-hidden="true" />}
           </span>
         ) : null}
       </div>
@@ -38,13 +53,24 @@ function ProjectCard({ project }: { project: PortfolioProject }) {
   );
 
   if (project.study && project.url) return (
-    <div className="stack-card study-card">
-      <a href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`Visitar ${project.title} em nova aba`}>
-        {content}
-      </a>
-      <a className="study-badge" href={`/portfolio/${project.id}`} aria-label={`Ver estudo de caso de ${project.title}`}>
-        Estudo de caso <ArrowUpRight size={15} />
-      </a>
+    <div ref={card} className="stack-card study-card" onKeyDown={e => {
+      if (open && e.key === "Escape") {
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    }}>
+      {content}
+      <button ref={trigger} className="study-trigger" type="button"
+        aria-label={`Opções de ${project.title}`} aria-expanded={open}
+        onClick={() => setOpen(value => !value)} />
+      <div className="study-options" hidden={!open}>
+        <a href={project.url} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
+          <Eye size={17} /> Ver prévia <ArrowUpRight size={15} />
+        </a>
+        <a href={`/portfolio/${project.id}`}>
+          <ArrowRight size={17} /> Ver detalhes
+        </a>
+      </div>
     </div>
   );
 

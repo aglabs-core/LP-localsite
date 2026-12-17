@@ -15,7 +15,7 @@
   border: 5px solid #18181b; border-radius: calc(var(--phone) * .125);
   background: #fff; overflow: hidden; cursor: grab;
   box-shadow: 0 0 0 1px #aaa, 0 19px 30px -12px #10102045;
-  transition: transform .48s cubic-bezier(.2,.74,.22,1);
+  padding: 0; display: block;
 }
 .bio-phone:active { cursor: grabbing; }
 .bio-phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; pointer-events: none; }
@@ -23,7 +23,8 @@
   display: grid; grid-template-columns: 44px minmax(0,1fr) 44px;
   align-items: center; margin: 15px auto 0; max-width: 440px;
 }
-.bio-controls button {
+.bio-reel .bio-controls button {
+  justify-content: center; padding: 0; gap: 0;
   width: 44px; height: 44px; display: grid; place-items: center;
   border: 1px solid #c5c5cb; border-radius: 50%; cursor: pointer;
 }
@@ -31,7 +32,8 @@
 .bio-controls small { color: #585861; font: 600 11px Inter; letter-spacing: .04em; }
 .bio-controls strong { display: block; font-size: clamp(18px, 3vw, 26px); letter-spacing: -.045em; margin-block: 5px; }
 .bio-controls a, .bio-credit a { color: #2454e6; font-size: 14px; font-weight: 600; }
-.bio-controls svg { display: inline; vertical-align: middle; }
+.bio-controls button svg { display: block; margin: 0; }
+.bio-controls a svg { display: inline; vertical-align: middle; }
 .bio-credit { text-align: center; margin: 36px auto 0; font-size: 14px; color: #54545a; line-height: 1.65; }
 @media(max-width: 760px) {
   .bio-reel { --phone: clamp(178px, 55vw, 225px); }
