@@ -37,6 +37,17 @@ function ProjectCard({ project }: { project: PortfolioProject }) {
     </>
   );
 
+  if (project.study && project.url) return (
+    <div className="stack-card study-card">
+      <a href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`Visitar ${project.title} em nova aba`}>
+        {content}
+      </a>
+      <a className="study-badge" href={`/portfolio/${project.id}`} aria-label={`Ver estudo de caso de ${project.title}`}>
+        Estudo de caso <ArrowUpRight size={15} />
+      </a>
+    </div>
+  );
+
   return project.url ? (
     <a
       className="stack-card"

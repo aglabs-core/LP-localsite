@@ -10,6 +10,7 @@ export type PortfolioProject = {
   format: string;
   image: string;
   url?: string;
+  study?: boolean;
   homepage?: boolean;
   featured?: boolean;
   /** Recent client work, shown in its own section on /portfolio. */
@@ -42,9 +43,10 @@ export const portfolioProjects: PortfolioProject[] = [
   },
   {
     id: "tom-crm",
+    study: true,
     title: "Tom CRM",
     category: "plataformas",
-    categoryLabel: "Atendimento e vendas pelo WhatsApp",
+    categoryLabel: "Atendimento em equipe pelo WhatsApp",
     format: "CRM",
     image: "/images/tom-crm.webp",
     url: "https://tom.aglabs.ia.br/",
@@ -60,9 +62,10 @@ export const portfolioProjects: PortfolioProject[] = [
   },
   {
     id: "viajeki",
+    study: true,
     title: "Viajeki",
     category: "plataformas",
-    categoryLabel: "Viagens e planejamento",
+    categoryLabel: "Planejador de viagens com IA",
     format: "Aplicativo web",
     image: "/images/viajeki-home.webp",
     url: "https://viajeki.com.br/",
@@ -82,9 +85,10 @@ export const portfolioProjects: PortfolioProject[] = [
   },
   {
     id: "mecard",
+    study: true,
     title: "MeCard",
     category: "plataformas",
-    categoryLabel: "Cartões digitais · Produto AG LABS",
+    categoryLabel: "Cartão de visita digital e link na bio",
     format: "Plataforma web",
     image: "/images/mecard-app.webp",
     url: "https://mecard.com.br/",
@@ -204,12 +208,28 @@ export const homepageProjects = portfolioProjects.filter(
 );
 
 /** Mobile-first projects presented separately from the main work filters. */
-export const portfolioBioProjects = [
+function model(id: string, title: string, label: string, tint: string) {
+  return { title, label, tint, image: `/images/mc-${id}.webp`,
+    url: `https://mecard.com.br/modelos?template=${id}`, demo: true };
+}
+
+export const meCardModels = [
+  model("baker", "Doce celebração", "Confeitaria", "#efb6ac"),
+  model("coast", "Maré criativa", "Fotografia", "#86b9b6"),
+  model("ceramics-shop", "Cerâmica autoral", "Vitrine", "#cab0db"),
+  model("lawyer", "Advocacia em foco", "Advocacia", "#c9aa86"),
+  model("yoga", "Yoga & equilíbrio", "Bem-estar", "#b7a0df"),
+  model("creative-shop", "Estúdio criativo", "Design", "#9b80b5"),
+  model("doctor", "Cuidado próximo", "Saúde", "#b0cfaf"),
+  model("banners", "Rotas & descobertas", "Viagens", "#8bb6e6"),
+];
+
+const publishedBios = [
   {
     title: "AG LABS",
     label: "Bio da marca",
     description: "Produtos, serviços e caminhos de contato em um só lugar.",
-    image: "/images/bio-aglabs.webp",
+    image: "/images/bio-aglabs-v2.webp",
     url: "https://bio.aglabs.ia.br/",
   },
   {
@@ -234,3 +254,11 @@ export const portfolioBioProjects = [
     url: "https://afag.shop/",
   },
 ];
+
+export const portfolioBioProjects = Array.from(
+  { length: Math.max(Math.ceil(meCardModels.length / 2), publishedBios.length) },
+  (_, i) => [
+    ...meCardModels.slice(i * 2, i * 2 + 2),
+    ...publishedBios.slice(i, i + 1).map(item => ({ ...item, demo: false, tint: "#91acfb" })),
+  ],
+).flat();

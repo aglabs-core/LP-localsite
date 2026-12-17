@@ -3,12 +3,14 @@ import { ArrowDown, ArrowLeft, ArrowUpRight, Search } from "lucide-react";
 import { ProjectStack } from "@/components/ProjectStack";
 import {
   clientProjects,
-  portfolioBioProjects,
+
   portfolioCategories,
   portfolioProjects,
   type PortfolioCategory,
 } from "@/data/portfolio";
+import { BioCarousel } from "@/components/BioCarousel";
 import "./portfolio.css";
+import { studies } from "@/data/studies";
 import { portfolioMeta, portfolioSeo } from "@/data/portfolio-seo";
 
 const TEMPLATES_URL = "https://templates.aglabs.ia.br/templates";
@@ -49,7 +51,7 @@ export default function PortfolioPage() {
     const id = decodeURIComponent(window.location.hash.slice(1));
     if (!id) return;
     const frame = requestAnimationFrame(() => {
-      document.getElementById(id)?.scrollIntoView({ block: "start" });
+      document.getElementById(id)?.scrollIntoView({ block: "start", behavior: "instant" });
     });
     return () => cancelAnimationFrame(frame);
   }, []);
@@ -63,7 +65,11 @@ export default function PortfolioPage() {
   const results = query
     ? portfolioProjects.filter((project) => {
         const category = portfolioCategories.find((item) => item.id === project.category);
-        const text = normalize([project.title, category?.title, project.categoryLabel, project.format].join(" "));
+        const study = studies.find(item => item.id === project.id);
+        const text = normalize([
+          project.title, category?.title, project.categoryLabel, project.format,
+          study?.topic, study?.summary, study?.solution, study?.result, study?.faq.flat().join(" "),
+        ].join(" "));
         return normalize(query).split(/\s+/).every((term) => text.includes(term));
       })
     : listedProjects.filter((project) =>
@@ -504,46 +510,12 @@ export default function PortfolioPage() {
                 <br />
                 <span>Conexões diretas.</span>
               </h2>
-              <p>
-                Um cartão de visita digital reúne os destinos importantes da
-                  marca em uma página feita para o celular. Nesta seleção, cada
-                  projeto resolve isso de um jeito: perfil, produtos ou vitrine.
-              </p>
-              <a className="pf-inline-link" href="/#orcamento">
-                Quero uma página assim
-                <ArrowUpRight size={18} aria-hidden="true" />
-              </a>
             </div>
-            <div className="pf-bios-showcase">
-              {portfolioBioProjects.map((project) => (
-                <a
-                  className="pf-bio-card"
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                    key={project.url}
-                >
-                  <div className="pf-bio-device">
-                    <img
-                      src={project.image}
-                      alt={`Prévia da página ${project.label.toLowerCase()} de ${project.title}`}
-                      width="375"
-                      height="844"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                    <div className="pf-bio-caption">
-                    <span>
-                      <strong>{project.title}</strong>
-                      <small>{project.label}</small>
-                    </span>
-                    <ArrowUpRight size={19} aria-hidden="true" />
-                    </div>
-                    <span className="sr-only">, abre em nova aba</span>
-                </a>
-              ))}
-            </div>
+            <BioCarousel />
+            <p className="bio-credit">
+              O <a href="/portfolio/mecard">MeCard</a> é a plataforma da AG LABS para criar cartões digitais.
+              {" "}<a href="https://mecard.com.br/modelos">Ver todos os modelos ↗</a>
+            </p>
           </div>
         </section>
 
