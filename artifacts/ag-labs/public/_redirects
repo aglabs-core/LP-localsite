@@ -1,0 +1,6 @@
+# O serviço de Desenvolvimento web mudou para o site institucional.
+# O Cloudflare Pages mantém os parâmetros (?origem=blog-sites) e o navegador, a âncora (#orcamento).
+/ https://aglabs.ia.br/desenvolvimento-web 301
+/portfolio https://aglabs.ia.br/desenvolvimento-web/portfolio 301
+/portfolio/ https://aglabs.ia.br/desenvolvimento-web/portfolio 301
+/portfolio/* https://aglabs.ia.br/desenvolvimento-web/portfolio/:splat 301

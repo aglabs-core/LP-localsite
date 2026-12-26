@@ -16,6 +16,10 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
 
+> The LocalSite landing page moved to https://aglabs.ia.br/desenvolvimento-web (repository `insitucional-aglabs`,
+> `artifacts/ai-agency/src/desenvolvimento-web`). This project only redirects the old addresses
+> (`artifacts/ag-labs/public/_redirects`). Edit the page there, not here.
+
 ## Key Commands
 
 The LocalSite landing page lives in `artifacts/ag-labs` and has its own npm lockfile.

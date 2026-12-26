@@ -18,15 +18,15 @@ O formulário prepara uma mensagem com o nome do negócio, o tipo de projeto e u
 3. Revisão, aprovação, publicação e orientação dos próximos passos.
 
 ## Portfólio
-[Portfólio de Antonio Garcia, fundador da AG LABS](https://lp.aglabs.ia.br/portfolio)
+[Portfólio de Antonio Garcia, fundador da AG LABS](https://aglabs.ia.br/desenvolvimento-web/portfolio)
 - Tom CRM reúne atendimento e vendas pelo WhatsApp. O Orquestra organiza notas Markdown em painéis locais.
 - A galeria editorial reúne os blogs da AG LABS, do Viajeki, do Members e do MeCard.
 - Projetos de clientes e exemplos de links na bio têm seções próprias.
 
 ## Estudos de caso
-- [MeCard](https://lp.aglabs.ia.br/portfolio/mecard) — Cartão de visita digital, link na bio e catálogo online para pequenos negócios.
-- [Viajeki](https://lp.aglabs.ia.br/portfolio/viajeki) — Planejador de viagens com IA, edição compartilhada de roteiro, mapa e álbum.
-- [Tom CRM](https://lp.aglabs.ia.br/portfolio/tom-crm) — Atendimento em equipe no WhatsApp, automações e IA para equipes. A AG LABS também implanta agentes personalizados com suporte.
+- [MeCard](https://aglabs.ia.br/desenvolvimento-web/portfolio/mecard) — Cartão de visita digital, link na bio e catálogo online para pequenos negócios.
+- [Viajeki](https://aglabs.ia.br/desenvolvimento-web/portfolio/viajeki) — Planejador de viagens com IA, edição compartilhada de roteiro, mapa e álbum.
+- [Tom CRM](https://aglabs.ia.br/desenvolvimento-web/portfolio/tom-crm) — Atendimento em equipe no WhatsApp, automações e IA para equipes. A AG LABS também implanta agentes personalizados com suporte.
 
 ## Contato
 - WhatsApp: https://wa.me/5564993259857
